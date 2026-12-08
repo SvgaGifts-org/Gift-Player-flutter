@@ -79,4 +79,4 @@ export 'src/svga/decode_images.dart'
     show decodeSvgaImages, releaseSvgaImages, DecodedSvgaImages;
 
 /// The version of this plugin (a test checks it equals `pubspec.yaml`).
-const String giftPlayerVersion = '0.1.1';
+const String giftPlayerVersion = '0.1.2';

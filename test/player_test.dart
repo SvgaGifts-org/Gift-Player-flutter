@@ -946,6 +946,6 @@ void main() {
   });
 
   test('the version constant matches pubspec.yaml', () {
-    expect(giftPlayerVersion, '0.1.1');
+    expect(giftPlayerVersion, '0.1.2');
   });
 }

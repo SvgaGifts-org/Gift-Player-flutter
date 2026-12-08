@@ -4,9 +4,11 @@ Play animated gift files through one API on **Android and iOS**: **SVGA** (1.x a
 
 This is the Flutter version of the Gift Player web player and follows its API and behaviour. [PARITY.md](PARITY.md) compares the two feature by feature and says what has and has not been verified.
 
+Maintained by [SVGA Gifts](https://svgagifts.com/), a marketplace for live-streaming app assets.
+
 ```yaml
 dependencies:
-  gift_player_flutter: ^0.1.1
+  gift_player_flutter: ^0.1.2
 ```
 
 * Flutter 3.44+, Dart 3.12+, Android `minSdk 24`, iOS 13+.
@@ -54,6 +56,18 @@ c.queue.add('https://cdn.example.com/rocket.svga', priority: 5, replacements: {'
 ```
 
 One gift at a time; higher `priority` first, first come first served within a priority. When `maxLength` waiting gifts are queued, the lowest priority (oldest first) is dropped (`onItemDropped`, reason `overflow`). The next `preloadAhead` gifts are fetched, parsed and decoded while the current one plays. Each gift plays once unless you pass `loops` (`0` = forever) or `defaultLoops`.
+
+## Sample gifts and browser preview
+
+Need an SVGA file to try with the player?
+
+- [Download sample SVGA files and preview them in your browser](https://svgagifts.com/svga-player)
+- [Browse animated gifts for your app](https://svgagifts.com/svga-gifts)
+- [Explore matching asset bundles](https://svgagifts.com/packages)
+
+These resources are provided by SVGA Gifts, the team behind this package.
+Gift assets have separate usage terms; the package's software licence
+does not automatically apply to downloaded artwork.
 
 ## Sources
 

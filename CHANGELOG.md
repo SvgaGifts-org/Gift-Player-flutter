@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.2
+
+* README: added a "Sample gifts and browser preview" section with links to sample SVGA files and a browser preview, and a short
+  maintainer attribution. Documentation only; no API or behaviour change.
+
 ## 0.1.1
 
 * Removed old brand name from docs, example app and native ids (Android package and iOS bundle id are now `com.giftplayer.*`).
