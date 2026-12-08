@@ -4,6 +4,14 @@ Play animated gift files through one API on **Android and iOS**: **SVGA** (1.x a
 
 This is the Flutter version of the Gift Player web player and follows its API and behaviour. [PARITY.md](PARITY.md) compares the two feature by feature and says what has and has not been verified.
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/SvgaGifts-org/Gift-Player-flutter/main/doc/images/demo.gif" alt="The example app's live room on an Android phone: gifts picked from the gift drawer play one after another over the stream, a Sweet Kiss sent x10 shows a combo badge, and the Birthday Cake shows the sender's avatar inside the animation" width="250">
+  <br>
+  <sub>The <a href="example">example app</a> on an Android phone (release build): SVGA gifts queued from the gift drawer, a x10 combo, and the sender's avatar replaced into the Birthday Cake.</sub>
+</p>
+
+> **Status:** Android is verified on a real phone (SVGA, GIF, WebP and PAG, release build). **iOS has not been compiled or run yet**: testing it on a device is the next priority. Details in [PARITY.md](PARITY.md#verification).
+
 Maintained by [SVGA Gifts](https://svgagifts.com/), a marketplace for live-streaming app assets.
 
 ```yaml
@@ -164,7 +172,7 @@ Events (`player.onX.listen(fn)` returns the function that unsubscribes): `onLoad
 * A gift that is still playing when you call `load()` keeps playing until the new one is ready; a gift that has ended is already gone.
 * Flutter cannot unload a font, so `registerFont` returns nothing to undo it.
 * Web-only concepts that do not exist here: `releasePagEngineContext` (no shared WebGL context; each PAG gift owns its texture and frees it on destroy) and `setPagFallbackFonts` (libpag's mobile SDKs choose fallback fonts themselves; register your own font with `registerFont`).
-* **Verification status** is in [PARITY.md](PARITY.md#verification): the Dart side is covered by 102 automated tests and SVGA, GIF, WebP and PAG (including text/image replacement) have been run on a real Android phone (release build). The iOS side (Swift plugin, podspec, Metal PAG rendering) is written against the libpag headers but has **not been compiled or run yet**: please report iOS problems in the issue tracker.
+* **Verification status** is in [PARITY.md](PARITY.md#verification): the Dart side is covered by 102 automated tests and SVGA, GIF, WebP and PAG (including text/image replacement) have been run on a real Android phone (release build). The iOS side (Swift plugin, podspec, Metal PAG rendering) is written against the libpag headers but has **not been compiled or run yet**; that is the next priority. Until then, please report iOS problems in the issue tracker.
 
 ## Third-party runtime code
 
