@@ -1,6 +1,6 @@
 name: gift_player_flutter
 description: "Play animated gift files (SVGA, GIF, WebP, PAG) through one API, with a queue for live streams. For Android and iOS."
-version: 0.1.2
+version: 0.1.3
 homepage: https://github.com/SvgaGifts-org/Gift-Player-flutter
 repository: https://github.com/SvgaGifts-org/Gift-Player-flutter
 issue_tracker: https://github.com/SvgaGifts-org/Gift-Player-flutter/issues

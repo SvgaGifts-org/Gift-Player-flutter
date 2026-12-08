@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.3
+
+* README: added a demo GIF of the example app (recorded on an Android phone) and a status note that iOS has not been compiled
+  or run yet and is the next priority. Documentation only; no API or behaviour change.
+
 ## 0.1.2
 
 * README: added a "Sample gifts and browser preview" section with links to sample SVGA files and a browser preview, and a short

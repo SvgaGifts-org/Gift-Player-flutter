@@ -16,7 +16,7 @@ Maintained by [SVGA Gifts](https://svgagifts.com/), a marketplace for live-strea
 
 ```yaml
 dependencies:
-  gift_player_flutter: ^0.1.2
+  gift_player_flutter: ^0.1.3
 ```
 
 * Flutter 3.44+, Dart 3.12+, Android `minSdk 24`, iOS 13+.
