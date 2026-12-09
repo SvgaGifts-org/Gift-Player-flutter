@@ -117,7 +117,7 @@ public class GiftPlayerFlutterPlugin: NSObject, FlutterPlugin {
           guard layer.layerType() == .text, let t = layer as? PAGTextLayer else { continue }
           t.setText(args["text"] as? String ?? "")
           if let size = (args["size"] as? NSNumber)?.doubleValue { t.setFontSize(CGFloat(size)) }
-          if let color = (args["color"] as? NSNumber)?.int64Value { t.setFillColor(Self.color(fromARGB: color)) }
+          if let color = (args["color"] as? NSNumber)?.int64Value { t.setFill(Self.color(fromARGB: color)) }
           changed += 1
         }
         return changed
@@ -158,7 +158,11 @@ public class GiftPlayerFlutterPlugin: NSObject, FlutterPlugin {
       run(result) {
         guard let path = args["path"] as? String else { throw PagError(code: "invalid-input", message: "Missing font path.") }
         guard FileManager.default.fileExists(atPath: path) else { throw PagError(code: "invalid-input", message: "The font file does not exist.") }
-        guard PAGFont.registerFont(path) != nil else { throw PagError(code: "decode-failed", message: "libpag could not register this font.") }
+        // `+[PAGFont RegisterFont:]` by selector: Swift does not import it under a predictable name.
+        let register = NSSelectorFromString("RegisterFont:")
+        guard (PAGFont.self as AnyObject).responds(to: register),
+          (PAGFont.self as AnyObject).perform(register, with: path)?.takeUnretainedValue() != nil
+        else { throw PagError(code: "decode-failed", message: "libpag could not register this font.") }
         return nil
       }
     default:
