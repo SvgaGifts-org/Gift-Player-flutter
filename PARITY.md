@@ -64,7 +64,7 @@ Run on this Windows machine (Flutter 3.44.9). "Not run" means exactly that: the 
 | Android: `flutter build apk --debug` of the example | **builds**; the Kotlin plugin compiles against the real `com.tencent.tav:libpag:4.5.85` and `libpag.so` is in the APK (arm64-v8a, armeabi-v7a, x86_64) |
 | Android: Kotlin unit tests (`testDebugUnitTest`) | 3 pass (dispatcher only) |
 | Android: PAG playing on a device | **run** on a V2214 phone (release build): `like.pag` (244x244, 28 frames) and `replacement.pag` (800x800, 60 frames) load and play. A release build first crashed in `libpag.so` `JNI_OnLoad` because R8 removed libpag's Java classes; fixed with `android/consumer-rules.pro` (keep `org.libpag.**`) |
-| iOS: Swift plugin and podspec | **not compiled, not run**: iOS builds need macOS/Xcode. The code was written against the libpag Objective-C headers (v4.5.x) and mirrors the Android implementation, but Swift's import renaming of those headers (e.g. `getLayers(byName:)`) could not be checked here |
+| iOS: Swift plugin and podspec | **not run on a device**. The libpag calls use the names Swift actually imports from the v4.5.x Objective-C headers (`PAGFile.load`, `PAGImage.fromCGImage`, `PAGSurface.fromCVPixelBuffer`, `getLayersByName`, `getLayersByEditableIndex`, `PAGScaleModeLetterBox`…; checked against the headers and against public Swift projects using libpag). Compilation runs on macOS in `.github/workflows/ios.yml` |
 | iOS: SVGA/GIF/WebP | pure Dart / `dart:ui`: identical code to Android, but **not run on iOS** |
 | `integration_test/` (example) | written to run on a device/emulator; **not run** |
 

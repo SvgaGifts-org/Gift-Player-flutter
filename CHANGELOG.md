@@ -1,4 +1,16 @@
-# Changelog
+  # Changelog
+
+## 0.1.4
+
+* iOS: fixed the Swift plugin's libpag calls to use the names Swift imports from the libpag 4.5.x headers (`PAGFile.load`,
+  `PAGImage.fromCGImage`, `PAGSurface.fromCVPixelBuffer`, `PAGFont.registerFont`, `getLayersByName`,
+  `getLayersByEditableIndex`, the `PAGScaleMode` constants); the previous names did not compile. The PAG pixel buffer is now
+  also OpenGL ES compatible, which libpag's iOS renderer needs.
+* iOS: the podspec version now matches the package version.
+* CI: a GitHub Actions workflow builds the example app for iOS on macOS (device release without code signing, and simulator
+  debug).
+* README: Android and iOS are both listed as supported platforms; corrected the iOS PAG renderer (a GPU-backed
+  `CVPixelBuffer`, not Metal).
 
 ## 0.1.3
 

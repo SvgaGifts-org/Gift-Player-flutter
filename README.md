@@ -10,13 +10,13 @@ This is the Flutter version of the Gift Player web player and follows its API an
   <sub>The <a href="example">example app</a> on an Android phone (release build): SVGA gifts queued from the gift drawer, a x10 combo, and the sender's avatar replaced into the Birthday Cake.</sub>
 </p>
 
-> **Status:** Android is verified on a real phone (SVGA, GIF, WebP and PAG, release build). **iOS has not been compiled or run yet**: testing it on a device is the next priority. Details in [PARITY.md](PARITY.md#verification).
+> **Platforms:** ✅ Android and ✅ iOS (13+), with one Dart API. SVGA, GIF and WebP run the same Dart code on both platforms; PAG uses the native libpag engine on each (Android: `com.tencent.tav:libpag`, iOS: the `libpag` CocoaPod). The iOS plugin is built on macOS by the `iOS build` CI workflow. Details in [PARITY.md](PARITY.md#verification).
 
-Maintained by [SVGA Gifts](https://svgagifts.com/), a marketplace for live-streaming app assets.
+Maintained by [SVGA Gifts](https://svgagifts.com/?utm_source=pub.dev&utm_medium=referral&utm_campaign=gift_player_flutter), a marketplace for live-streaming app assets.
 
 ```yaml
 dependencies:
-  gift_player_flutter: ^0.1.3
+  gift_player_flutter: ^0.1.4
 ```
 
 * Flutter 3.44+, Dart 3.12+, Android `minSdk 24`, iOS 13+.
@@ -95,7 +95,7 @@ does not automatically apply to downloaded artwork.
 |---|---|
 | SVGA 1.x / 2.x | parsed and drawn by this package in Dart (`dart:ui` canvas): shapes, mattes, clip paths, text and image replacement. The same code on Android and iOS. Every SVGA from 4 KB up is inflated and parsed in a background isolate (the compressed size says little about the work). |
 | GIF, WebP (animated and still) | container timing and loop count read by this package, pixels decoded by the platform codec. |
-| PAG | libpag renders natively (Android: OpenGL ES, iOS: Metal) into a Flutter texture. Text and image layers can be replaced. |
+| PAG | libpag renders natively (Android: OpenGL ES, iOS: a GPU-backed `CVPixelBuffer`) into a Flutter texture. Text and image layers can be replaced. |
 
 ## Replacements
 
@@ -172,7 +172,7 @@ Events (`player.onX.listen(fn)` returns the function that unsubscribes): `onLoad
 * A gift that is still playing when you call `load()` keeps playing until the new one is ready; a gift that has ended is already gone.
 * Flutter cannot unload a font, so `registerFont` returns nothing to undo it.
 * Web-only concepts that do not exist here: `releasePagEngineContext` (no shared WebGL context; each PAG gift owns its texture and frees it on destroy) and `setPagFallbackFonts` (libpag's mobile SDKs choose fallback fonts themselves; register your own font with `registerFont`).
-* **Verification status** is in [PARITY.md](PARITY.md#verification): the Dart side is covered by 102 automated tests and SVGA, GIF, WebP and PAG (including text/image replacement) have been run on a real Android phone (release build). The iOS side (Swift plugin, podspec, Metal PAG rendering) is written against the libpag headers but has **not been compiled or run yet**; that is the next priority. Until then, please report iOS problems in the issue tracker.
+* **Verification status** is in [PARITY.md](PARITY.md#verification): the Dart side is covered by 102 automated tests and SVGA, GIF, WebP and PAG (including text/image replacement) have been run on a real Android phone (release build). On iOS the same Dart code runs, and the Swift plugin (PAG through libpag) is built on macOS by the `iOS build` CI workflow (`.github/workflows/ios.yml`). If you hit a problem on either platform, please report it in the issue tracker.
 
 ## Third-party runtime code
 

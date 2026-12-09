@@ -1,0 +1,33 @@
+name: iOS build
+
+# Compiles the Swift plugin, the libpag pod and the example app on macOS.
+# Windows cannot build iOS, so this is where iOS compile errors show up.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build-ios:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Flutter packages
+        working-directory: example
+        run: flutter pub get
+
+      - name: Build iOS (device, release, no code signing)
+        working-directory: example
+        run: flutter build ios --release --no-codesign
+
+      - name: Build iOS (simulator, debug)
+        working-directory: example
+        run: flutter build ios --simulator --debug

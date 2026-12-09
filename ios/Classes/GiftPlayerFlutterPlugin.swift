@@ -3,7 +3,7 @@ import Flutter
 import UIKit
 import libpag
 
-/// Native half of the gift player on iOS: PAG playback through libpag (Metal).
+/// Native half of the gift player on iOS: PAG playback through libpag (GPU-rendered into a pixel buffer).
 ///
 /// Every PAG gift is a `PagInstance`: a `PAGPlayer` that renders into a `CVPixelBuffer`, which Flutter shows as a texture (so the gift
 /// is composited by Flutter and is transparent over whatever is behind it). Dart drives the animation frame by frame (`pagRender` with
@@ -64,7 +64,7 @@ public class GiftPlayerFlutterPlugin: NSObject, FlutterPlugin {
     case "pagInit":
       // libpag is linked statically through the pod; there is nothing to load, but touching the class proves it is present.
       run(result) {
-        _ = PAGFile.MaxSupportedTagLevel()
+        _ = PAGFile.maxSupportedTagLevel()
         return nil
       }
     case "pagCreate":
@@ -89,7 +89,7 @@ public class GiftPlayerFlutterPlugin: NSObject, FlutterPlugin {
     case "pagSetScaleMode":
       run(result) {
         let inst = try self.instance(args)
-        inst.player.setScaleMode(PAGScaleMode(rawValue: UInt32((args["mode"] as? NSNumber)?.intValue ?? 2)))
+        inst.player.setScaleMode(Self.scaleMode((args["mode"] as? NSNumber)?.intValue ?? 2))
         return nil
       }
     case "pagGetTextData":
@@ -113,8 +113,8 @@ public class GiftPlayerFlutterPlugin: NSObject, FlutterPlugin {
         let inst = try self.instance(args)
         let name = args["name"] as? String ?? ""
         var changed = 0
-        for layer in inst.file.getLayers(byName: name) ?? [] {
-          guard layer.layerType() == PAGLayerType(rawValue: 3)!, let t = layer as? PAGTextLayer else { continue }
+        for layer in inst.file.getLayersByName(name) ?? [] {
+          guard layer.layerType() == .text, let t = layer as? PAGTextLayer else { continue }
           t.setText(args["text"] as? String ?? "")
           if let size = (args["size"] as? NSNumber)?.doubleValue { t.setFontSize(CGFloat(size)) }
           if let color = (args["color"] as? NSNumber)?.int64Value { t.setFillColor(Self.color(fromARGB: color)) }
@@ -128,8 +128,8 @@ public class GiftPlayerFlutterPlugin: NSObject, FlutterPlugin {
         let index = (args["index"] as? NSNumber)?.int32Value ?? 0
         guard let bytes = (args["bytes"] as? FlutterStandardTypedData)?.data else { throw PagError(code: "invalid-input", message: "Missing image bytes.") }
         guard let cg = UIImage(data: bytes)?.cgImage else { throw PagError(code: "decode-failed", message: "The replacement image could not be decoded.") }
-        guard let image = PAGImage.FromCGImage(cg) else { throw PagError(code: "decode-failed", message: "libpag could not use the replacement image.") }
-        image.setScaleMode(PAGScaleMode(rawValue: UInt32((args["scaleMode"] as? NSNumber)?.intValue ?? 1)))
+        guard let image = PAGImage.fromCGImage(cg) else { throw PagError(code: "decode-failed", message: "libpag could not use the replacement image.") }
+        image.setScaleMode(Self.scaleMode((args["scaleMode"] as? NSNumber)?.intValue ?? 1))
         inst.file.replaceImage(index, data: image)
         inst.images[Int(index)] = image  // keep alive while it is in use; the previous one is released here
         return nil
@@ -138,11 +138,11 @@ public class GiftPlayerFlutterPlugin: NSObject, FlutterPlugin {
       run(result) {
         let inst = try self.instance(args)
         var layers: [PAGLayer] = []
-        if let name = args["name"] as? String { layers = inst.file.getLayers(byName: name) ?? [] }
+        if let name = args["name"] as? String { layers = inst.file.getLayersByName(name) ?? [] }
         if layers.isEmpty, let index = (args["index"] as? NSNumber)?.int32Value, let type = (args["type"] as? NSNumber)?.intValue,
           let layerType = PAGLayerType(rawValue: type)
         {
-          layers = inst.file.getLayers(byEditableIndex: index, layerType: layerType) ?? []
+          layers = inst.file.getLayersByEditableIndex(index, layerType: layerType) ?? []
         }
         let visible = (args["visible"] as? Bool) ?? true
         for l in layers { l.setVisible(visible) }
@@ -158,7 +158,7 @@ public class GiftPlayerFlutterPlugin: NSObject, FlutterPlugin {
       run(result) {
         guard let path = args["path"] as? String else { throw PagError(code: "invalid-input", message: "Missing font path.") }
         guard FileManager.default.fileExists(atPath: path) else { throw PagError(code: "invalid-input", message: "The font file does not exist.") }
-        guard PAGFont.RegisterFont(path) != nil else { throw PagError(code: "decode-failed", message: "libpag could not register this font.") }
+        guard PAGFont.registerFont(path) != nil else { throw PagError(code: "decode-failed", message: "libpag could not register this font.") }
         return nil
       }
     default:
@@ -178,7 +178,7 @@ public class GiftPlayerFlutterPlugin: NSObject, FlutterPlugin {
     run(result) {
       let file: PAGFile? = bytes.withUnsafeBytes { raw in
         guard let base = raw.baseAddress else { return nil }
-        return PAGFile.Load(base, size: bytes.count)
+        return PAGFile.load(base, size: bytes.count)
       }
       guard let file = file else {
         throw PagError(code: "parse-failed", message: "The PAG engine could not parse this file (corrupt, or newer than the engine supports).")
@@ -192,12 +192,12 @@ public class GiftPlayerFlutterPlugin: NSObject, FlutterPlugin {
       inst.textureId = self.textures.register(inst)
       self.instances[id] = inst
 
-      let textType = PAGLayerType(rawValue: 3)!
-      let imageType = PAGLayerType(rawValue: 5)!
+      let textType = PAGLayerType.text
+      let imageType = PAGLayerType.image
       let textIdx = (file.getEditableIndices(textType) ?? []).map { $0.int32Value }
       let imageIdx = (file.getEditableIndices(imageType) ?? []).map { $0.int32Value }
       func names(_ indices: [Int32], _ type: PAGLayerType) -> [String] {
-        return indices.map { file.getLayers(byEditableIndex: $0, layerType: type)?.first?.layerName() ?? "" }
+        return indices.map { file.getLayersByEditableIndex($0, layerType: type)?.first?.layerName() ?? "" }
       }
       return [
         "id": id,
@@ -211,6 +211,16 @@ public class GiftPlayerFlutterPlugin: NSObject, FlutterPlugin {
         "textNames": names(textIdx, textType),
         "imageNames": names(imageIdx, imageType),
       ] as [String: Any]
+    }
+  }
+
+  /// Dart's scale-mode ids (0 none, 1 stretch, 2 letterbox, 3 zoom) to libpag's C enum constants.
+  static func scaleMode(_ v: Int) -> PAGScaleMode {
+    switch v {
+    case 0: return PAGScaleModeNone
+    case 1: return PAGScaleModeStretch
+    case 3: return PAGScaleModeZoom
+    default: return PAGScaleModeLetterBox
     }
   }
 
@@ -273,18 +283,18 @@ final class PagInstance: NSObject, FlutterTexture {
   init(file: PAGFile, width: Int, height: Int) throws {
     self.file = file
     let pb = try PagInstance.makeBuffer(width: width, height: height)
-    guard let s = PAGSurface.FromCVPixelBuffer(pb) else {
-      throw GiftPlayerFlutterPlugin.PagError(code: "unsupported-format", message: "Could not create a PAG surface (Metal unavailable or out of memory).")
+    guard let s = PAGSurface.fromCVPixelBuffer(pb) else {
+      throw GiftPlayerFlutterPlugin.PagError(code: "unsupported-format", message: "Could not create a PAG surface (GPU unavailable or out of memory).")
     }
     self.pixelBuffer = pb
     self.surface = s
     super.init()
     player.setSurface(s)
     player.setComposition(file)
-    player.setScaleMode(PAGScaleMode(rawValue: 2))  // letterbox (aspectFit); Dart sets the real mode right after
+    player.setScaleMode(PAGScaleModeLetterBox)  // letterbox (aspectFit); Dart sets the real mode right after
   }
 
-  /// A BGRA, IOSurface-backed, Metal-compatible buffer (the format libpag renders into and Flutter can sample).
+  /// A BGRA, IOSurface-backed, GL/Metal-compatible buffer (the format libpag renders into and Flutter can sample).
   static func makeBuffer(width: Int, height: Int) throws -> CVPixelBuffer {
     let attrs: [CFString: Any] = [
       kCVPixelBufferPixelFormatTypeKey: kCVPixelFormatType_32BGRA,
@@ -292,6 +302,7 @@ final class PagInstance: NSObject, FlutterTexture {
       kCVPixelBufferHeightKey: height,
       kCVPixelBufferIOSurfacePropertiesKey: [String: Any](),
       kCVPixelBufferMetalCompatibilityKey: true,
+      kCVPixelBufferOpenGLESCompatibilityKey: true,
     ]
     var out: CVPixelBuffer?
     let status = CVPixelBufferCreate(kCFAllocatorDefault, width, height, kCVPixelFormatType_32BGRA, attrs as CFDictionary, &out)
@@ -304,7 +315,7 @@ final class PagInstance: NSObject, FlutterTexture {
   /// New buffer at the new size; the player is pointed at a new surface over it.
   func resize(width: Int, height: Int) throws {
     let pb = try PagInstance.makeBuffer(width: width, height: height)
-    guard let s = PAGSurface.FromCVPixelBuffer(pb) else {
+    guard let s = PAGSurface.fromCVPixelBuffer(pb) else {
       throw GiftPlayerFlutterPlugin.PagError(code: "unsupported-format", message: "Could not resize the PAG surface.")
     }
     lock.lock()
